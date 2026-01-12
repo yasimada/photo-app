@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>写真記録アプリ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="jszip.min.js"></script>
+</head>
+
+<body style="font-family: sans-serif; text-align:center;">
+
+<h2>写真記録アプリ</h2>
+
+<p>① 全体像</p>
+<input type="file" accept="image/*" capture="environment" id="photo1"><br><br>
+
+<p>② 不良部分</p>
+<input type="file" accept="image/*" capture="environment" id="photo2"multple><p>※最大3枚まで</p>
+<br><br>
+
+<p>③ ロット・QRコード</p>
+<input type="file" accept="image/*" capture="environment" id="photo3"><br><br>
+
+<button onclick="alert('ZIP処理開始'); createZip();">ZIPを作成</button>
+
+<script>
+function createZip() {
+  const zip = new JSZip();
+
+  const p1 = document.getElementById("photo1").files[0];
+  const p2files = document.getElementById("photo2").files;
+  const p3 = document.getElementById("photo3").files[0];
+
+  if (!p1 || p2files.length === 0 || !p3) {
+    alert("①②③すべて撮影してください");
+    return;
+  }
+
+  if (p2files.length > 3) {
+    alert("② 不良部分は最大3枚までです");
+    return;
+  }
+
+  zip.file("01_overview.jpg", p1);
+
+  for (let i = 0; i < p2files.length; i++) {
+    zip.file("02_defect_" + (i + 1) + ".jpg", p2files[i]);
+  }
+
+  zip.file("03_lot_qr.jpg", p3);
+
+  zip.generateAsync({ type: "blob" }).then(function (content) {
+    const url = URL.createObjectURL(content);
+
+    // ダウンロードリンクを表示
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "photo_record.zip";
+    link.innerText = "▶ ZIPをダウンロードする（ここをタップ）";
+    link.style.display = "block";
+    link.style.fontSize = "20px";
+    link.style.marginTop = "20px";
+
+    document.body.appendChild(link);
+  });
+}
+</script>
+
+</body>
+</html>
